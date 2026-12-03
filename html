@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>選擇你的專屬座駕與旅遊情境</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 思源黑體與 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            height: 100dvh;
+            width: 100vw;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', 'Inter', sans-serif;
+            user-select: none;
+        }
+
+        /* 場景進場柔和淡入 */
+        .scene-fade {
+            animation: sceneFadeIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes sceneFadeIn {
+            0% { opacity: 0; transform: scale(0.99); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* 畫面內導覽資訊浮層彈出動畫 */
+        .overlay-pop {
+            animation: overlayPopIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes overlayPopIn {
+            0% { opacity: 0; transform: translateY(10px) scale(0.95); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 膠囊熱點呼吸光圈 */
+        @keyframes hotspotPing {
+            0% { transform: scale(1); opacity: 0.85; }
+            75%, 100% { transform: scale(1.9); opacity: 0; }
+        }
+        .anim-ping {
+            animation: hotspotPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+            transform-origin: center;
+        }
+
+        .hotspot-pill {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .hotspot-pill:hover {
+            transform: translate(-50%, -50%) scale(1.08) !important;
+        }
+
+        /* 磨砂玻璃卡片 */
+        .glass-overlay {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+        .glass-overlay-dark {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+        }
+    </style>
+</head>
+<body id="app-body" class="h-[100dvh] w-screen overflow-hidden flex flex-col justify-between items-center px-3 py-2.5 sm:px-6 sm:py-3.5 transition-colors duration-700 bg-gradient-to-br from-emerald-50 via-amber-50 to-lime-100 text-slate-800">
+
+    <!-- 極簡頁首：僅保留標題與極簡頁碼/圓點指示 -->
+    <header class="w-full max-w-6xl flex items-center justify-between shrink-0 h-9 sm:h-10">
+        <div class="flex items-center gap-2 sm:gap-2.5 min-w-0">
+            <span id="header-icon" class="text-xl sm:text-2xl shrink-0">🐂</span>
+            <h1 class="text-base sm:text-2xl font-black tracking-tight text-slate-900 truncate">
+                選擇你的專屬座駕與旅遊情境
+            </h1>
+            <span id="header-code-badge" class="px-2 py-0.5 rounded-md text-xs font-extrabold tracking-wider bg-white/90 text-slate-700 border border-slate-200/80 shadow-sm shrink-0">
+                編號 1
+            </span>
+        </div>
+
+        <!-- 極簡四點進度與頁碼 -->
+        <div class="flex items-center gap-2.5 sm:gap-3 bg-white/80 backdrop-blur-md px-3 py-1.5 rounded-full shadow-sm border border-white shrink-0">
+            <div id="dots-indicator" class="flex items-center gap-1.5"></div>
+            <span class="text-slate-300 text-xs">|</span>
+            <span id="slide-counter" class="text-xs font-extrabold tracking-widest text-slate-700">1 / 4</span>
+        </div>
+    </header>
+
+    <!-- 中央主體卡片：大型情景畫布 + 緊湊單列控制欄 -->
+    <main class="relative w-full max-w-6xl flex-1 min-h-0 my-1.5 sm:my-2.5 flex items-center justify-center">
+
+        <!-- 左切換按鈕 (<) -->
+        <button id="prev-btn" aria-label="上一款車"
+            class="absolute left-2 sm:-left-4 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-lg hover:shadow-xl border border-slate-200/80 flex items-center justify-center transition-all duration-200 active:scale-90 hover:scale-105 cursor-pointer group">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:-translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+        </button>
+
+        <!-- 單一整合主卡片 -->
+        <div id="card-container" class="w-full h-full bg-white/95 rounded-3xl shadow-2xl border border-white overflow-hidden flex flex-col">
+
+            <!-- 上半部：大型後上方俯瞰透視情境畫布 -->
+            <div id="stage-wrapper" class="relative flex-1 min-h-0 w-full overflow-hidden bg-sky-100 transition-colors duration-700">
+                <!-- SVG 畫布容器 -->
+                <div id="svg-stage" class="w-full h-full flex items-center justify-center"></div>
+
+                <!-- 場景內 4 個動態生物/物品可點擊標籤層 -->
+                <div id="hotspots-layer" class="absolute inset-0 pointer-events-none"></div>
+
+                <!-- 點擊標籤後直接呈現在情境畫面上的「導覽資訊浮層」 -->
+                <div id="guide-overlay" class="hidden absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 sm:w-96 z-30 rounded-2xl p-4 shadow-2xl border transition-all">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="flex items-center gap-2.5">
+                            <span id="overlay-icon" class="w-10 h-10 rounded-xl flex items-center justify-center text-2xl shrink-0 shadow-inner bg-white/80">🦢</span>
+                            <div>
+                                <span id="overlay-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">沿途風景導覽</span>
+                                <h3 id="overlay-title" class="text-base sm:text-lg font-black leading-tight mt-0.5">白鷺鷥</h3>
+                            </div>
+                        </div>
+                        <button id="close-overlay-btn" aria-label="關閉導覽卡片"
+                            class="w-7 h-7 rounded-full flex items-center justify-center text-sm font-bold opacity-70 hover:opacity-100 transition-opacity cursor-pointer bg-black/10">
+                            ✕
+                        </button>
+                    </div>
+                    <p id="overlay-desc" class="text-xs sm:text-sm leading-relaxed mt-2.5 opacity-90"></p>
+                </div>
+
+                <!-- 選擇確認輕量浮動提示 (Toast) -->
+                <div id="confirm-toast" class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-30 px-4 py-2 rounded-full bg-slate-900/90 text-white text-xs sm:text-sm font-bold shadow-xl backdrop-blur-md flex items-center gap-2 max-w-[94%]">
+                    <span id="toast-icon" class="shrink-0">✅</span>
+                    <span id="toast-text" class="truncate">已將選擇與日期時間紀錄至試算表 ✓</span>
+                </div>
+            </div>
+
+            <!-- 下半部：精簡單列控制欄 -->
+            <div class="shrink-0 px-4 py-3 sm:px-7 sm:py-4 bg-white border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-6">
+                <div id="info-bar" class="w-full sm:w-auto flex-1 min-w-0 text-center sm:text-left">
+                    <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
+                        <span id="vehicle-code-tag" class="px-2 py-0.5 rounded-md text-xs font-black tracking-wider bg-slate-800 text-white shrink-0">
+                            編號 1
+                        </span>
+                        <h2 id="vehicle-title" class="text-lg sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+                            牛（傳統牛車）
+                        </h2>
+                        <span id="scenario-tag" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 shrink-0">
+                            🌾 鄉間小路・田野風光
+                        </span>
+                    </div>
+                    <p id="vehicle-desc" class="text-xs sm:text-sm text-slate-600 mt-0.5 truncate">
+                        水牛穩健拉著木輪牛車沿泥土小路前行，兩旁金黃稻浪隨風起伏，悠閒欣賞農村生態。
+                    </p>
+                </div>
+
+                <!-- 顯眼的「選擇這台」主按鈕 -->
+                <button id="select-btn" type="button"
+                    class="w-full sm:w-auto shrink-0 px-7 py-2.5 sm:py-3 rounded-2xl font-black text-white text-sm sm:text-base shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer bg-emerald-600 hover:bg-emerald-700">
+                    <span id="select-btn-icon">✨</span>
+                    <span id="select-btn-label">選擇這台</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 右切換按鈕 (>) -->
+        <button id="next-btn" aria-label="下一款車"
+            class="absolute right-2 sm:-right-4 z-30 w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/95 hover:bg-white text-slate-800 shadow-lg hover:shadow-xl border border-slate-200/80 flex items-center justify-center transition-all duration-200 active:scale-90 hover:scale-105 cursor-pointer group">
+            <svg class="w-5 h-5 sm:w-6 sm:h-6 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+        </button>
+    </main>
+
+    <script>
+        // 您的 Google Apps Script Web App 網址
+        const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwBPDZnVJUFN6_StUuoWlyNQkqBIITR262LuTz2G69tK-LNMOv2zW0H3TVfYWjwOPhK/exec";
+
+        /**
+         * 四種座駕與後上方俯瞰透視情境資料
+         * SVG 統一採用 viewBox="0 0 1000 560"，消失點 (500, 210)，座駕位於大路中央 (500, 455)
+         */
+        const scenarios = [
+            {
+                id: 0,
+                carId: 1,
+                code: "編號 1",
+                icon: "🐂",
+                title: "牛（傳統牛車）",
+                tag: "🌾 鄉間小路・田野風光",
+                description: "水牛穩健拉著木輪牛車沿泥土小路前行，兩旁金黃稻浪隨風起伏，悠閒欣賞農村生態。",
+                theme: {
+                    bodyBg: "from-emerald-50 via-amber-50 to-lime-100",
+                    stageBg: "bg-sky-200",
+                    tagBg: "bg-emerald-100 text-emerald-800",
+                    btnBg: "bg-emerald-600 hover:bg-emerald-700",
+                    dotActive: "bg-emerald-600",
+                    pillBorder: "border-emerald-500",
+                    pingBg: "bg-emerald-400",
+                    darkOverlay: false,
+                    notes: [261.63, 329.63, 392.00]
+                },
+                hotspots: [
+                    {
+                        id: "egret",
+                        name: "白鷺鷥",
+                        icon: "🦢",
+                        x: 24,
+                        y: 25,
+                        desc: "潔白優雅的田間常客，常隨著耕作與牛車步伐在稻田上空低飛盤旋，尋找水田裡的小魚與昆蟲。"
+                    },
+                    {
+                        id: "sparrow",
+                        name: "麻雀",
+                        icon: "🐦",
+                        x: 77,
+                        y: 30,
+                        desc: "成群結隊在田埂與稻穗間跳躍覓食的小巧鳥兒，清脆的嘰喳聲為寧靜鄉村增添滿滿活力。"
+                    },
+                    {
+                        id: "rice",
+                        name: "稻米",
+                        icon: "🌾",
+                        x: 21,
+                        y: 67,
+                        desc: "飽滿垂墜的金黃色稻穗隨著微風起伏，在陽光下閃耀著豐收的光澤，散發淡淡的稻穀清香。"
+                    },
+                    {
+                        id: "scarecrow",
+                        name: "稻草人",
+                        icon: "👒",
+                        x: 80,
+                        y: 63,
+                        desc: "頭戴竹編斗笠、身穿花布衣的田間守護者，張開雙臂隨風輕擺，替農夫看守辛苦耕耘的稻田。"
+                    }
+                ],
+                svg: `
+                <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+                    <defs>
+                        <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#7dd3fc"/>
+                            <stop offset="100%" stop-color="#e0f2fe"/>
+                        </linearGradient>
+                        <linearGradient id="field1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#ca8a04"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1000" height="220" fill="url(#sky1)"/>
+                    <circle cx="835" cy="70" r="34" fill="#fef08a" opacity="0.95"/>
+                    <path d="M0 215 Q160 140 340 215 T690 215 T1000 185 L1000 225 L0 225 Z" fill="#86efac"/>
+                    <path d="M120 215 Q320 155 520 215 T920 215 L920 225 L120 225 Z" fill="#4ade80"/>
+
+                    <!-- 稻田與透視鄉間小路 -->
+                    <rect y="210" width="1000" height="350" fill="url(#field1)"/>
+                    <polygon points="465,210 535,210 840,560 160,560" fill="#d6b88d"/>
+                    <polygon points="484,210 516,210 580,560 420,560" fill="#c2a070" opacity="0.5"/>
+
+                    <!-- 稻米叢（左側近中景） -->
+                    <g transform="translate(210, 425)">
+                        <g>
+                            <animateTransform attributeName="transform" type="rotate" values="-3;3;-3" dur="3.2s" repeatCount="indefinite"/>
+                            <ellipse cx="0" cy="12" rx="78" ry="26" fill="#a16207" opacity="0.35"/>
+                            <path d="M-45,10 Q-50,-35 -65,-52 M-20,10 Q-22,-42 -32,-60 M0,10 Q0,-45 0,-64 M22,10 Q25,-40 36,-58 M45,10 Q52,-34 65,-50" stroke="#fde047" stroke-width="5" stroke-linecap="round" fill="none"/>
+                            <circle cx="-65" cy="-52" r="5" fill="#fef08a"/><circle cx="-32" cy="-60" r="5" fill="#fef08a"/>
+                            <circle cx="0" cy="-64" r="5" fill="#fef08a"/><circle cx="36" cy="-58" r="5" fill="#fef08a"/>
+                        </g>
+                    </g>
+
+                    <!-- 稻草人（右側中景） -->
+                    <g transform="translate(800, 405)">
+                        <g>
+                            <animateTransform attributeName="transform" type="rotate" values="-2.5;2.5;-2.5" dur="3.6s" repeatCount="indefinite"/>
+                            <line x1="0" y1="-55" x2="0" y2="35" stroke="#78350f" stroke-width="6"/>
+                            <line x1="-42" y1="-25" x2="42" y2="-25" stroke="#78350f" stroke-width="5"/>
+                            <rect x="-18" y="-32" width="36" height="44" rx="6" fill="#2563eb"/>
+                            <circle cx="0" cy="-46" r="13" fill="#fde68a"/>
+                            <polygon points="-26,-52 26,-52 0,-68" fill="#d97706"/>
+                        </g>
+                    </g>
+
+                    <!-- 白鷺鷥（左上天空飛翔） -->
+                    <g transform="translate(245, 175)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="0,0;18,-10;0,0" dur="3s" repeatCount="indefinite"/>
+                            <path d="M-24,0 Q-10,-16 0,-2 Q12,-16 26,0 Q10,-6 0,2 Q-10,-6 -24,0 Z" fill="#ffffff"/>
+                            <path d="M22,-2 L34,0 L22,2 Z" fill="#f59e0b"/>
+                        </g>
+                    </g>
+
+                    <!-- 麻雀（右上天空跳飛） -->
+                    <g transform="translate(765, 200)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="0,0;-14,-9;0,0" dur="2.2s" repeatCount="indefinite"/>
+                            <ellipse cx="0" cy="0" rx="13" ry="9" fill="#92400e"/>
+                            <circle cx="-10" cy="-4" r="7" fill="#78350f"/>
+                            <polygon points="-17,-4 -23,-2 -17,0" fill="#fbbf24"/>
+                            <path d="M-2,-4 Q8,-15 15,-4 Z" fill="#b45309"/>
+                        </g>
+                    </g>
+
+                    <!-- 主角：牛與傳統牛車（大路中央近景 x=500, y=455） -->
+                    <g transform="translate(500, 455)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="0,0;0,-4;0,0" dur="1.4s" repeatCount="indefinite"/>
+                            <ellipse cx="0" cy="52" rx="76" ry="20" fill="rgba(0,0,0,0.25)"/>
+                            <ellipse cx="0" cy="-36" rx="28" ry="34" fill="#475569"/>
+                            <path d="M-26,-56 Q-46,-68 -38,-48" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" fill="none"/>
+                            <path d="M26,-56 Q46,-68 38,-48" stroke="#e2e8f0" stroke-width="6" stroke-linecap="round" fill="none"/>
+                            <rect x="-54" y="-6" width="10" height="58" rx="4" fill="#78350f"/>
+                            <rect x="44" y="-6" width="10" height="58" rx="4" fill="#78350f"/>
+                            <rect x="-44" y="-12" width="88" height="56" rx="8" fill="#92400e" stroke="#451a03" stroke-width="3"/>
+                            <path d="M-44,-8 Q0,-44 44,-8 L44,24 Q0,-10 -44,24 Z" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+                        </g>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 1,
+                carId: 2,
+                code: "編號 2",
+                icon: "🛵",
+                title: "摩托車（都市小鋼炮）",
+                tag: "🚦 都市街道・車陣穿梭",
+                description: "在尖峰塞車的都市柏油大道中，騎士靈活穿梭於車陣縫隙，感受街頭巷尾的活力節奏。",
+                theme: {
+                    bodyBg: "from-slate-200 via-rose-50 to-slate-300",
+                    stageBg: "bg-sky-300",
+                    tagBg: "bg-rose-100 text-rose-800",
+                    btnBg: "bg-rose-600 hover:bg-rose-700",
+                    dotActive: "bg-rose-600",
+                    pillBorder: "border-rose-500",
+                    pingBg: "bg-rose-400",
+                    darkOverlay: false,
+                    notes: [329.63, 415.30, 493.88]
+                },
+                hotspots: [
+                    {
+                        id: "traffic",
+                        name: "塞車車陣",
+                        icon: "🚗",
+                        x: 34,
+                        y: 47,
+                        desc: "尖峰時段排成長龍的汽車車陣，紅色煞車燈此起彼落，正是摩托車展現靈活鑽車縫實力的時刻。"
+                    },
+                    {
+                        id: "trafficLight",
+                        name: "紅綠燈號誌",
+                        icon: "🚦",
+                        x: 68,
+                        y: 26,
+                        desc: "路口高掛的三色交通號誌燈，倒數秒數一到，機車騎士們便整齊蓄勢待發向前衝刺。"
+                    },
+                    {
+                        id: "foodStall",
+                        name: "街邊小吃攤",
+                        icon: "🍜",
+                        x: 19,
+                        y: 62,
+                        desc: "台灣街頭最具人情味的風景，熱騰騰的蒸氣與招牌燈箱在路旁散發誘人香氣。"
+                    },
+                    {
+                        id: "streetTree",
+                        name: "行道樹與路燈",
+                        icon: "🌳",
+                        x: 82,
+                        y: 56,
+                        desc: "整齊排列在人行道旁的綠意行道樹與現代街燈，替繁忙的水泥叢林帶來一絲清爽綠意。"
+                    }
+                ],
+                svg: `
+                <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+                    <defs>
+                        <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8"/>
+                            <stop offset="100%" stop-color="#bae6fd"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1000" height="220" fill="url(#sky2)"/>
+                    <rect x="60" y="95" width="90" height="125" fill="#94a3b8"/>
+                    <rect x="170" y="65" width="110" height="155" fill="#64748b"/>
+                    <rect x="720" y="75" width="115" height="145" fill="#64748b"/>
+                    <rect x="850" y="105" width="95" height="115" fill="#94a3b8"/>
+
+                    <!-- 柏油大馬路 -->
+                    <rect y="210" width="1000" height="350" fill="#cbd5e1"/>
+                    <polygon points="465,210 535,210 840,560 160,560" fill="#334155"/>
+                    <line x1="500" y1="210" x2="500" y2="560" stroke="#facc15" stroke-width="5" stroke-dasharray="22,18"/>
+
+                    <!-- 塞車車陣 -->
+                    <g transform="translate(360, 325)">
+                        <rect x="-46" y="-26" width="92" height="52" rx="12" fill="#dc2626"/>
+                        <rect x="-34" y="-18" width="68" height="22" rx="6" fill="#93c5fd"/>
+                        <rect x="-40" y="10" width="18" height="8" rx="3" fill="#fef08a"/>
+                        <rect x="22" y="10" width="18" height="8" rx="3" fill="#fef08a"/>
+                    </g>
+                    <g transform="translate(415, 255) scale(0.72)">
+                        <rect x="-46" y="-26" width="92" height="52" rx="12" fill="#f8fafc"/>
+                        <rect x="-34" y="-18" width="68" height="22" rx="6" fill="#64748b"/>
+                        <rect x="-40" y="10" width="18" height="8" rx="3" fill="#ef4444"/>
+                        <rect x="22" y="10" width="18" height="8" rx="3" fill="#ef4444"/>
+                    </g>
+
+                    <!-- 紅綠燈號誌 -->
+                    <g transform="translate(685, 215)">
+                        <line x1="35" y1="55" x2="35" y2="-35" stroke="#475569" stroke-width="7"/>
+                        <line x1="-25" y1="-35" x2="38" y2="-35" stroke="#475569" stroke-width="6"/>
+                        <rect x="-35" y="-52" width="54" height="24" rx="6" fill="#1e293b"/>
+                        <circle cx="-22" cy="-40" r="6" fill="#ef4444">
+                            <animate attributeName="opacity" values="1;0.35;1" dur="1.4s" repeatCount="indefinite"/>
+                        </circle>
+                        <circle cx="-8" cy="-40" r="6" fill="#f59e0b" opacity="0.35"/>
+                        <circle cx="6" cy="-40" r="6" fill="#22c55e" opacity="0.35"/>
+                    </g>
+
+                    <!-- 街邊小吃攤 -->
+                    <g transform="translate(185, 405)">
+                        <rect x="-55" y="-30" width="110" height="65" rx="6" fill="#f97316"/>
+                        <polygon points="-64,-30 64,-30 52,-54 -52,-54" fill="#ef4444"/>
+                        <rect x="-42" y="-16" width="84" height="22" rx="4" fill="#fef3c7"/>
+                        <circle cx="-18" cy="-45" r="8" fill="#ffffff" opacity="0.75">
+                            <animate attributeName="cy" values="-45;-62;-45" dur="2.6s" repeatCount="indefinite"/>
+                        </circle>
+                    </g>
+
+                    <!-- 行道樹與路燈 -->
+                    <g transform="translate(815, 385)">
+                        <rect x="-6" y="-20" width="12" height="55" fill="#78350f"/>
+                        <circle cx="0" cy="-38" r="34" fill="#16a34a"/>
+                        <circle cx="-16" cy="-28" r="24" fill="#22c55e"/>
+                    </g>
+
+                    <!-- 主角：摩托車與騎士（大路中央近景 x=500, y=455） -->
+                    <g transform="translate(500, 455)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="0,0;12,-3;-8,-2;0,0" dur="2.4s" repeatCount="indefinite"/>
+                            <ellipse cx="0" cy="54" rx="44" ry="14" fill="rgba(0,0,0,0.35)"/>
+                            <rect x="-9" y="16" width="18" height="38" rx="8" fill="#0f172a"/>
+                            <path d="M-24,8 L24,8 L18,32 L-18,32 Z" fill="#e11d48"/>
+                            <rect x="-12" y="14" width="24" height="7" rx="3" fill="#fca5a5"/>
+                            <path d="M-24,-18 Q0,-28 24,-18 L20,14 L-20,14 Z" fill="#1e293b"/>
+                            <circle cx="0" cy="-36" r="18" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+                            <path d="M-15,-36 Q0,-28 15,-36" stroke="#334155" stroke-width="4" fill="none"/>
+                        </g>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 2,
+                carId: 3,
+                code: "編號 3",
+                icon: "🚙",
+                title: "Safari 越野車",
+                tag: "🦁 非洲草原・野生動物",
+                description: "駕駛敞篷 4x4 越野車馳騁於非洲紅土草原小徑，與長頸鹿、非洲獅和斑馬群近距離相遇。",
+                theme: {
+                    bodyBg: "from-amber-100 via-orange-50 to-yellow-200",
+                    stageBg: "bg-amber-300",
+                    tagBg: "bg-amber-100 text-amber-800",
+                    btnBg: "bg-amber-600 hover:bg-amber-700",
+                    dotActive: "bg-amber-600",
+                    pillBorder: "border-amber-500",
+                    pingBg: "bg-amber-400",
+                    darkOverlay: false,
+                    notes: [293.66, 369.99, 440.00]
+                },
+                hotspots: [
+                    {
+                        id: "giraffe",
+                        name: "長頸鹿",
+                        icon: "🦒",
+                        x: 24,
+                        y: 44,
+                        desc: "草原上最優雅的巨人，憑藉修長脖頸輕鬆啃食金合歡樹頂端鮮嫩的樹葉，視野可達數公里遠。"
+                    },
+                    {
+                        id: "lion",
+                        name: "非洲獅",
+                        icon: "🦁",
+                        x: 77,
+                        y: 66,
+                        desc: "威風凜凜的草原之王，正慵懶地趴在岩石旁觀察周遭動靜，金色鬃毛在夕陽下格外耀眼。"
+                    },
+                    {
+                        id: "zebra",
+                        name: "斑馬群",
+                        icon: "🦓",
+                        x: 23,
+                        y: 69,
+                        desc: "擁有獨一無二黑白條紋的草原旅人，常成群結隊在沙土路旁低頭吃草，彼此照應防範天敵。"
+                    },
+                    {
+                        id: "acacia",
+                        name: "金合歡樹",
+                        icon: "🌴",
+                        x: 79,
+                        y: 38,
+                        desc: "非洲大草原最具代表性的傘狀喬木，寬廣樹冠為野生動物提供寶貴的遮蔭與棲息地。"
+                    }
+                ],
+                svg: `
+                <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+                    <defs>
+                        <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#f97316"/>
+                            <stop offset="60%" stop-color="#fbbf24"/>
+                            <stop offset="100%" stop-color="#fef08a"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1000" height="220" fill="url(#sky3)"/>
+                    <circle cx="500" cy="165" r="56" fill="#fffbeb" opacity="0.85"/>
+                    <path d="M0 215 Q260 175 500 215 T1000 190 L1000 225 L0 225 Z" fill="#b45309" opacity="0.45"/>
+
+                    <!-- 草原與透視紅土路 -->
+                    <rect y="210" width="1000" height="350" fill="#eab308"/>
+                    <polygon points="465,210 535,210 840,560 160,560" fill="#c2854c"/>
+
+                    <!-- 金合歡樹 -->
+                    <g transform="translate(785, 275)">
+                        <path d="M0,40 L0,-18 M0,-5 L-24,-24 M0,-8 L24,-24" stroke="#78350f" stroke-width="7" stroke-linecap="round"/>
+                        <ellipse cx="0" cy="-28" rx="68" ry="18" fill="#4d7c0f"/>
+                    </g>
+
+                    <!-- 長頸鹿 -->
+                    <g transform="translate(240, 315)">
+                        <g>
+                            <animateTransform attributeName="transform" type="rotate" values="-2;2;-2" dur="3.4s" repeatCount="indefinite"/>
+                            <rect x="-14" y="0" width="6" height="36" fill="#d97706"/>
+                            <rect x="8" y="0" width="6" height="36" fill="#d97706"/>
+                            <ellipse cx="0" cy="-4" rx="20" ry="12" fill="#f59e0b"/>
+                            <rect x="8" y="-58" width="9" height="56" rx="4" fill="#f59e0b"/>
+                            <ellipse cx="15" cy="-60" rx="10" ry="6" fill="#d97706"/>
+                        </g>
+                    </g>
+
+                    <!-- 斑馬群 -->
+                    <g transform="translate(235, 430)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="0,0;0,-5;0,0" dur="2.1s" repeatCount="indefinite"/>
+                            <rect x="-16" y="4" width="5" height="24" fill="#1e293b"/>
+                            <rect x="12" y="4" width="5" height="24" fill="#1e293b"/>
+                            <ellipse cx="0" cy="0" rx="24" ry="13" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+                            <path d="M-10,-11 L-10,11 M0,-13 L0,13 M10,-11 L10,11" stroke="#1e293b" stroke-width="4"/>
+                            <circle cx="22" cy="-12" r="8" fill="#f8fafc" stroke="#1e293b" stroke-width="2"/>
+                        </g>
+                    </g>
+
+                    <!-- 非洲獅 -->
+                    <g transform="translate(765, 425)">
+                        <ellipse cx="0" cy="18" rx="46" ry="16" fill="#78716c"/>
+                        <ellipse cx="-4" cy="4" rx="24" ry="13" fill="#d97706"/>
+                        <circle cx="16" cy="-4" r="14" fill="#92400e"/>
+                        <circle cx="18" cy="-4" r="9" fill="#f59e0b"/>
+                    </g>
+
+                    <!-- 主角：Safari 越野車（大路中央近景 x=500, y=455） -->
+                    <g transform="translate(500, 455)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="0,0;0,-4;0,0" dur="1.3s" repeatCount="indefinite"/>
+                            <ellipse cx="0" cy="52" rx="78" ry="18" fill="rgba(0,0,0,0.3)"/>
+                            <rect x="-64" y="12" width="18" height="40" rx="6" fill="#0f172a"/>
+                            <rect x="46" y="12" width="18" height="40" rx="6" fill="#0f172a"/>
+                            <rect x="-52" y="-22" width="104" height="62" rx="10" fill="#fef3c7" stroke="#78350f" stroke-width="3"/>
+                            <rect x="-42" y="-44" width="84" height="24" rx="6" fill="#d97706"/>
+                            <circle cx="0" cy="12" r="20" fill="#1e293b" stroke="#cbd5e1" stroke-width="3"/>
+                        </g>
+                    </g>
+                </svg>`
+            },
+            {
+                id: 3,
+                carId: 4,
+                code: "編號 4",
+                icon: "⚡",
+                title: "Tesla 特斯拉",
+                tag: "🏙️ 現代都會・高樓大廈",
+                description: "開啟純電自動輔助駕駛穿梭於繁華摩天大樓間，體驗安靜流暢的科技都會夜景。",
+                theme: {
+                    bodyBg: "from-slate-900 via-sky-950 to-slate-800",
+                    stageBg: "bg-slate-950",
+                    tagBg: "bg-sky-100 text-sky-900",
+                    btnBg: "bg-sky-600 hover:bg-sky-700",
+                    dotActive: "bg-sky-500",
+                    pillBorder: "border-sky-400",
+                    pingBg: "bg-sky-400",
+                    darkOverlay: true,
+                    notes: [349.23, 440.00, 523.25]
+                },
+                hotspots: [
+                    {
+                        id: "skyscraper",
+                        name: "玻璃帷幕摩天大樓",
+                        icon: "🏙️",
+                        x: 22,
+                        y: 28,
+                        desc: "高聳入雲的現代商業地標，大面積玻璃帷幕映照著璀璨都會霓虹與夜空星光。"
+                    },
+                    {
+                        id: "autopilot",
+                        name: "自動駕駛感測光波",
+                        icon: "📡",
+                        x: 35,
+                        y: 72,
+                        desc: "車身周圍的 360 度鏡頭與雷達即時掃描車道標線與周遭車距，讓城市巡航更從容安全。"
+                    },
+                    {
+                        id: "monorail",
+                        name: "空中輕軌捷運",
+                        icon: "🚝",
+                        x: 77,
+                        y: 32,
+                        desc: "穿梭於高架軌道上的流線型無人駕駛輕軌列車，展現智慧城市高效零碳的立體交通網絡。"
+                    },
+                    {
+                        id: "smartPole",
+                        name: "智慧綠能路燈",
+                        icon: "💡",
+                        x: 80,
+                        y: 62,
+                        desc: "結合 LED 節能照明、空氣品質感測與電動車資訊看板的未來街道設施。"
+                    }
+                ],
+                svg: `
+                <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" class="w-full h-full block">
+                    <defs>
+                        <linearGradient id="sky4" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#020617"/>
+                            <stop offset="100%" stop-color="#1e1b4b"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="1000" height="225" fill="url(#sky4)"/>
+                    <g fill="#1e293b" stroke="#38bdf8" stroke-width="1.2">
+                        <rect x="70" y="55" width="95" height="170"/>
+                        <rect x="180" y="28" width="110" height="197"/>
+                        <rect x="305" y="80" width="80" height="145"/>
+                        <rect x="630" y="70" width="85" height="155"/>
+                        <rect x="730" y="35" width="115" height="190"/>
+                        <rect x="860" y="65" width="85" height="160"/>
+                    </g>
+                    <g fill="#38bdf8" opacity="0.65">
+                        <rect x="200" y="50" width="70" height="6"/><rect x="200" y="74" width="70" height="6"/>
+                        <rect x="200" y="98" width="70" height="6"/><rect x="200" y="122" width="70" height="6"/>
+                        <rect x="750" y="58" width="75" height="6"/><rect x="750" y="84" width="75" height="6"/>
+                        <rect x="750" y="110" width="75" height="6"/>
+                    </g>
+
+                    <!-- 空中輕軌高架橋與列車 -->
+                    <line x1="560" y1="205" x2="1000" y2="185" stroke="#64748b" stroke-width="8"/>
+                    <g transform="translate(765, 190)">
+                        <g>
+                            <animateTransform attributeName="transform" type="translate" values="-35,2;45,-2;-35,2" dur="4.2s" repeatCount="indefinite"/>
+                            <rect x="-55" y="-14" width="110" height="18" rx="9" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                            <rect x="-42" y="-10" width="84" height="7" rx="3" fill="#0284c7"/>
+                        </g>
+                    </g>
+
+                    <!-- 現代都會大道 -->
+                    <rect y="210" width="1000" height="350" fill="#0f172a"/>
+                    <polygon points="465,210 535,210 840,560 160,560" fill="#1e293b"/>
+                    <line x1="465" y1="210" x2="160" y2="560" stroke="#38bdf8" stroke-width="4"/>
+                    <line x1="535" y1="210" x2="840" y2="560" stroke="#38bdf8" stroke-width="4"/>
+                    <line x1="500" y1="210" x2="500" y2="560" stroke="#94a3b8" stroke-width="4" stroke-dasharray="24,20"/>
+
+                    <!-- 智慧綠能路燈 -->
+                    <g transform="translate(795, 395)">
+                        <line x1="0" y1="45" x2="0" y2="-45" stroke="#94a3b8" stroke-width="6"/>
+                        <line x1="-26" y1="-45" x2="0" y2="-45" stroke="#38bdf8" stroke-width="5"/>
+                        <circle cx="-26" cy="-42" r="10" fill="#38bdf8" opacity="0.75"/>
+                    </g>
+
+                    <!-- 主角：Tesla 特斯拉（大路中央近景 x=500, y=455） -->
+                    <g transform="translate(500, 455)">
+                        <ellipse cx="0" cy="18" rx="95" ry="26" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity="0.7">
+                            <animate attributeName="rx" values="70;118;70" dur="2.2s" repeatCount="indefinite"/>
+                            <animate attributeName="opacity" values="0.85;0.15;0.85" dur="2.2s" repeatCount="indefinite"/>
+                        </ellipse>
+                        <ellipse cx="0" cy="48" rx="74" ry="18" fill="rgba(56, 189, 248, 0.22)"/>
+                        <path d="M-56,22 Q-52,-12 -32,-24 L32,-24 Q52,-12 56,22 L52,42 L-52,42 Z" fill="#f8fafc"/>
+                        <path d="M-30,-20 L30,-20 L38,2 L-38,2 Z" fill="#0f172a"/>
+                        <rect x="-48" y="14" width="96" height="6" rx="3" fill="#ef4444"/>
+                    </g>
+                </svg>`
+            }
+        ];
+
+        let currentIndex = 0;
+        let selectedVehicleId = null;
+        let activePoiId = null;
+        let toastTimer = null;
+
+        // 柔和和弦音效
+        function playSound(freqs) {
+            try {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (!AudioCtx) return;
+                const ctx = new AudioCtx();
+                const now = ctx.currentTime;
+                freqs.forEach((f, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(f, now + idx * 0.05);
+                    gain.gain.setValueAtTime(0.001, now + idx * 0.05);
+                    gain.gain.exponentialRampToValueAtTime(0.055, now + idx * 0.05 + 0.04);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.05 + 0.42);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now + idx * 0.05);
+                    osc.stop(now + idx * 0.05 + 0.45);
+                });
+            } catch (_) {}
+        }
+
+        // 顯示上方浮動通知
+        function showConfirmToast(icon, text, duration = 4000) {
+            const toast = document.getElementById('confirm-toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-text').textContent = text;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            if (duration > 0) {
+                toastTimer = setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, duration);
+            }
+        }
+
+        // 將整數 carId (1~4) 透過 ?carId= 參數同步至 Google Apps Script 試算表
+        async function syncChoiceToGAS(data) {
+            const queryUrl = `${GAS_WEB_APP_URL}?carId=${encodeURIComponent(data.carId)}`;
+            showConfirmToast('⏳', `正在將「${data.title}（車款編號 ${data.carId}）」寫入試算表...`, 0);
+
+            try {
+                await fetch(queryUrl, {
+                    method: 'GET',
+                    mode: 'no-cors',
+                    cache: 'no-store'
+                });
+                showConfirmToast('✅', `已將「${data.title}（車款編號 ${data.carId}）」與日期時間寫入試算表 ✓`, 5000);
+            } catch (_) {
+                showConfirmToast('⚠️', `已選擇「${data.title}（車款編號 ${data.carId}）」，雲端同步連線異常`, 5000);
+            }
+        }
+
+        // 開啟畫面內導覽資訊浮層
+        function openPoiOverlay(spot) {
+            const data = scenarios[currentIndex];
+            activePoiId = spot.id;
+
+            const overlay = document.getElementById('guide-overlay');
+            const badge = document.getElementById('overlay-badge');
+            document.getElementById('overlay-icon').textContent = spot.icon;
+            document.getElementById('overlay-title').textContent = spot.name;
+            document.getElementById('overlay-desc').textContent = spot.desc;
+
+            if (data.theme.darkOverlay) {
+                overlay.className = 'overlay-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 sm:w-96 z-30 rounded-2xl p-4 shadow-2xl border border-sky-400/40 glass-overlay-dark text-white';
+                badge.className = 'text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/25 text-sky-300';
+            } else {
+                overlay.className = 'overlay-pop absolute bottom-3 left-3 right-3 sm:left-auto sm:right-4 sm:bottom-4 sm:w-96 z-30 rounded-2xl p-4 shadow-2xl border border-white glass-overlay text-slate-800';
+                badge.className = `text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full ${data.theme.tagBg}`;
+            }
+
+            overlay.classList.remove('hidden');
+            renderHotspots();
+            playSound([523.25, 659.25]);
+        }
+
+        // 關閉畫面內導覽資訊浮層
+        function closePoiOverlay() {
+            activePoiId = null;
+            document.getElementById('guide-overlay').classList.add('hidden');
+            renderHotspots();
+        }
+
+        // 渲染場景內 4 個動態生物/物品膠囊標籤
+        function renderHotspots() {
+            const data = scenarios[currentIndex];
+            const layer = document.getElementById('hotspots-layer');
+            layer.innerHTML = data.hotspots.map(spot => {
+                const isActive = activePoiId === spot.id;
+                const activeStyle = isActive
+                    ? 'bg-slate-900 text-white border-white ring-4 ring-white/40 scale-105'
+                    : `bg-white/95 hover:bg-white text-slate-800 ${data.theme.pillBorder}`;
+                return `
+                    <button type="button"
+                        data-poi-id="${spot.id}"
+                        style="left: ${spot.x}%; top: ${spot.y}%; transform: translate(-50%, -50%);"
+                        class="hotspot-pill pointer-events-auto absolute z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full border-2 shadow-lg cursor-pointer ${activeStyle}">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="anim-ping absolute inline-flex h-full w-full rounded-full ${data.theme.pingBg} opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 ${data.theme.pingBg}"></span>
+                        </span>
+                        <span class="text-sm leading-none">${spot.icon}</span>
+                        <span class="text-xs sm:text-sm font-black whitespace-nowrap">${spot.name}</span>
+                    </button>
+                `;
+            }).join('');
+
+            layer.querySelectorAll('button[data-poi-id]').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const spotId = btn.getAttribute('data-poi-id');
+                    const spot = data.hotspots.find(s => s.id === spotId);
+                    if (!spot) return;
+                    if (activePoiId === spotId) {
+                        closePoiOverlay();
+                    } else {
+                        openPoiOverlay(spot);
+                    }
+                });
+            });
+        }
+
+        // 渲染頂部 4 點指示器
+        function renderDots() {
+            const data = scenarios[currentIndex];
+            const dotsEl = document.getElementById('dots-indicator');
+            dotsEl.innerHTML = scenarios.map((_, idx) => {
+                const active = idx === currentIndex;
+                return `<span class="h-2 rounded-full transition-all duration-300 ${active ? `w-5 ${data.theme.dotActive}` : 'w-2 bg-slate-300'}"></span>`;
+            }).join('');
+        }
+
+        // 更新「選擇這台」按鈕外觀
+        function updateSelectButton() {
+            const data = scenarios[currentIndex];
+            const btn = document.getElementById('select-btn');
+            const icon = document.getElementById('select-btn-icon');
+            const label = document.getElementById('select-btn-label');
+
+            if (selectedVehicleId === data.id) {
+                btn.className = 'w-full sm:w-auto shrink-0 px-7 py-2.5 sm:py-3 rounded-2xl font-black text-white text-sm sm:text-base shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer bg-green-600 hover:bg-green-700';
+                icon.textContent = '✓';
+                label.textContent = '已選擇此車款';
+            } else {
+                btn.className = `w-full sm:w-auto shrink-0 px-7 py-2.5 sm:py-3 rounded-2xl font-black text-white text-sm sm:text-base shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer ${data.theme.btnBg}`;
+                icon.textContent = '✨';
+                label.textContent = '選擇這台';
+            }
+        }
+
+        // 更新整體畫面
+        function updateView(withAudio = true) {
+            const data = scenarios[currentIndex];
+            closePoiOverlay();
+
+            document.getElementById('app-body').className = `h-[100dvh] w-screen overflow-hidden flex flex-col justify-between items-center px-3 py-2.5 sm:px-6 sm:py-3.5 transition-colors duration-700 bg-gradient-to-br ${data.theme.bodyBg} text-slate-800`;
+            document.getElementById('header-icon').textContent = data.icon;
+            document.getElementById('header-code-badge').textContent = data.code;
+            document.getElementById('slide-counter').textContent = `${currentIndex + 1} / ${scenarios.length}`;
+            document.getElementById('stage-wrapper').className = `relative flex-1 min-h-0 w-full overflow-hidden ${data.theme.stageBg} transition-colors duration-700`;
+
+            const svgStage = document.getElementById('svg-stage');
+            const infoBar = document.getElementById('info-bar');
+            svgStage.classList.remove('scene-fade');
+            infoBar.classList.remove('scene-fade');
+            void svgStage.offsetWidth;
+            svgStage.classList.add('scene-fade');
+            infoBar.classList.add('scene-fade');
+
+            svgStage.innerHTML = data.svg;
+            document.getElementById('vehicle-code-tag').textContent = data.code;
+            document.getElementById('vehicle-title').textContent = data.title;
+            const scenarioTag = document.getElementById('scenario-tag');
+            scenarioTag.textContent = data.tag;
+            scenarioTag.className = `px-2.5 py-0.5 rounded-full text-xs font-bold ${data.theme.tagBg} shrink-0`;
+            document.getElementById('vehicle-desc').textContent = data.description;
+
+            renderHotspots();
+            renderDots();
+            updateSelectButton();
+
+            if (withAudio) {
+                playSound([data.theme.notes[0]]);
+            }
+        }
+
+        function goToSlide(index) {
+            currentIndex = (index + scenarios.length) % scenarios.length;
+            updateView(true);
+        }
+
+        // 左右按鈕切換
+        document.getElementById('prev-btn').addEventListener('click', () => goToSlide(currentIndex - 1));
+        document.getElementById('next-btn').addEventListener('click', () => goToSlide(currentIndex + 1));
+
+        // 關閉導覽浮層（點擊 × 或點擊畫布空白處）
+        document.getElementById('close-overlay-btn').addEventListener('click', (e) => {
+            e.stopPropagation();
+            closePoiOverlay();
+        });
+        document.getElementById('stage-wrapper').addEventListener('click', () => {
+            if (activePoiId) closePoiOverlay();
+        });
+        document.getElementById('guide-overlay').addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+
+        // 「選擇這台」按鈕事件
+        document.getElementById('select-btn').addEventListener('click', () => {
+            const data = scenarios[currentIndex];
+            selectedVehicleId = data.id;
+            updateSelectButton();
+            playSound(data.theme.notes);
+            syncChoiceToGAS(data);
+        });
+
+        // 鍵盤左右方向鍵與 Esc 支援
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && activePoiId) {
+                closePoiOverlay();
+                return;
+            }
+            if (e.key === 'ArrowLeft') {
+                goToSlide(currentIndex - 1);
+            } else if (e.key === 'ArrowRight') {
+                goToSlide(currentIndex + 1);
+            }
+        });
+
+        // 手機/平板左右滑動手勢支援
+        let touchStartX = 0;
+        const stageWrapper = document.getElementById('stage-wrapper');
+        stageWrapper.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        stageWrapper.addEventListener('touchend', (e) => {
+            const diff = touchStartX - e.changedTouches[0].screenX;
+            if (Math.abs(diff) > 45) {
+                if (diff > 0) goToSlide(currentIndex + 1);
+                else goToSlide(currentIndex - 1);
+            }
+        }, { passive: true });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateView(false);
+        });
+    </script>
+</body>
+</html>
